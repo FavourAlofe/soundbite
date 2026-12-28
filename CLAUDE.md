@@ -171,7 +171,7 @@ One "are you sure?" step, then the account and everything tied to it is deleted:
 |---|---|---|
 | `users` | Accounts and profiles | Stores a password hash, never the password; email and username unique, ignoring case; usernames are 3-30 letters, numbers or underscores; records when email was verified |
 | `albums` | Albums saved on first use | ID is the MusicBrainz release group ID |
-| `reviews` | Rating plus optional text | Belongs to one user and one album; one per user per album; must have a rating, text, or both; ratings run from 0.5 to 5 in half steps; text is at most 5,000 characters |
+| `reviews` | Rating plus optional text | Belongs to one user and one album; one per user per album; must have a rating, text, or both; ratings run from 0.5 to 5 in half steps; text is at most 5,000 characters and can't be blank |
 | `comments` | Comments on reviews | Belongs to one user and one review |
 | `review_reactions` | Likes and dislikes | One reaction per user per review |
 | `follows` | Who follows whom | One-way; no duplicates or following yourself |
@@ -253,12 +253,11 @@ Login session storage will be designed in the auth step.
 | D31 | Set up automated checks right after the `reviews` table | DECIDED | Every later pull request gets checked | Some setup before there's an app |
 | D32 | Review text is at most 5,000 characters | DECIDED | Room for a proper review; blocks huge pastes | Very long reviews don't fit |
 | D33 | An album with reviews can't be deleted | DECIDED | Removing an album can't silently wipe members' reviews | Its reviews must be dealt with first |
+| D34 | Review text can't be blank (empty or only whitespace) | DECIDED | Stops empty reviews | A rating-only review must leave the text out, not send `''` |
 
 ## 8. Open questions
 
-Add new ones here as `- [ ] question`. When one is answered, record it in the decision log and remove it from this list.
-
-- [ ] Should blank review text (empty or only spaces) count as text? The `reviews` table currently allows it, even with no rating.
+None right now. Add new ones here as `- [ ] question`. When one is answered, record it in the decision log and remove it from this list.
 
 ## 9. Roadmap
 

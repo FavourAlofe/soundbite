@@ -20,7 +20,7 @@ CREATE TABLE reviews (
   user_id UUID NOT NULL,
   album_id UUID NOT NULL,
   rating DECIMAL(2,1) CHECK (rating BETWEEN 0.5 AND 5) CHECK ((rating / 0.5) % 1 = 0),
-  body VARCHAR(5000),
+  body VARCHAR(5000) CHECK (LENGTH(TRIM(BOTH E' \t\n\r' FROM body)) > 0),
   created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
 
   CONSTRAINT user_id_fk FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,

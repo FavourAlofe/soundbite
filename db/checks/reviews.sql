@@ -42,6 +42,10 @@ SELECT pg_temp.try('rating and text',            'ok',        pg_temp.review('4'
 SELECT pg_temp.try('rating without text',        'ok',        pg_temp.review('4', NULL));
 SELECT pg_temp.try('text without rating',        'ok',        pg_temp.review('NULL', 'Great'));
 SELECT pg_temp.try('neither is rejected',        'check',     pg_temp.review('NULL', NULL));
+SELECT pg_temp.try('empty text is rejected',     'check',     pg_temp.review('NULL', ''));
+SELECT pg_temp.try('only spaces is rejected',    'check',     pg_temp.review('NULL', '   '));
+SELECT pg_temp.try('only a new line is rejected', 'check',    pg_temp.review('NULL', E'\n'));
+SELECT pg_temp.try('blank text with a rating is rejected', 'check', pg_temp.review('4', ''));
 SELECT pg_temp.try('lowest rating, 0.5',         'ok',        pg_temp.review('0.5', NULL));
 SELECT pg_temp.try('highest rating, 5',          'ok',        pg_temp.review('5', NULL));
 SELECT pg_temp.try('0 is rejected',              'check',     pg_temp.review('0', NULL));

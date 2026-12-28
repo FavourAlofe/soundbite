@@ -32,7 +32,7 @@ If it already exists but is stopped, run `docker start soundbite-db`. Then:
 bash db/check.sh
 ```
 
-All 15 lines should say PASS.
+All 19 lines should say PASS.
 
 ## After that
 
