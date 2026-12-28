@@ -171,7 +171,7 @@ One "are you sure?" step, then the account and everything tied to it is deleted:
 |---|---|---|
 | `users` | Accounts and profiles | Stores a password hash, never the password; email and username unique, ignoring case; usernames are 3-30 letters, numbers or underscores; records when email was verified |
 | `albums` | Albums saved on first use | ID is the MusicBrainz release group ID |
-| `reviews` | Rating plus optional text | Belongs to one user and one album; one per user per album; must have a rating, text, or both; ratings run from 0.5 to 5 in half steps |
+| `reviews` | Rating plus optional text | Belongs to one user and one album; one per user per album; must have a rating, text, or both; ratings run from 0.5 to 5 in half steps; text is at most 5,000 characters and can't be blank |
 | `comments` | Comments on reviews | Belongs to one user and one review |
 | `review_reactions` | Likes and dislikes | One reaction per user per review |
 | `follows` | Who follows whom | One-way; no duplicates or following yourself |
@@ -251,14 +251,13 @@ Login session storage will be designed in the auth step.
 | D29 | Usernames: 3-30 letters, numbers or underscores | DECIDED | Simple, and never confused with an email | No spaces or symbols |
 | D30 | One task per chat, branch and pull request | DECIDED | Small reviews; progress lives in the repo, not in chats | A little admin for each task |
 | D31 | Set up automated checks right after the `reviews` table | DECIDED | Every later pull request gets checked | Some setup before there's an app |
+| D32 | Review text is at most 5,000 characters | DECIDED | Room for a proper review; blocks huge pastes | Very long reviews don't fit |
+| D33 | An album with reviews can't be deleted | DECIDED | Removing an album can't silently wipe members' reviews | Its reviews must be dealt with first |
+| D34 | Review text can't be blank (empty or only whitespace) | DECIDED | Stops empty reviews | A rating-only review must leave the text out, not send `''` |
 
 ## 8. Open questions
 
-Add new ones here as `- [ ] question`. When one is answered, record it in the decision log and remove it from this list.
-
-- [ ] Should review text have a maximum length, and what should it be?
-- [ ] Should empty review text (`''`) count as text?
-- [ ] If an album is deleted, should its reviews be deleted too, or should the deletion be blocked?
+None right now. Add new ones here as `- [ ] question`. When one is answered, record it in the decision log and remove it from this list.
 
 ## 9. Roadmap
 
@@ -285,10 +284,10 @@ Target: 10-12 weeks at 8-10 hours a week. Each step needs Favour's go-ahead befo
 Each box is one task. Tick it in that task's pull request.
 
 - [x] 0.1 `users` and `albums` tables
-- [ ] 0.2 `reviews` table **(current)**
-- [ ] 0.3 Automated checks: GitHub Actions runs `db/check.sh` on every pull request, then protect `main`
+- [x] 0.2 `reviews` table
+- [ ] 0.3 Automated checks: GitHub Actions runs `db/check.sh` on every pull request, then protect `main` **(current)**
 - [ ] 0.4 `comments` and `review_reactions` tables
 - [ ] 0.5 `follows` and `top_albums` tables
 - [ ] 0.6 `email_tokens` table
 
-**Current exercise:** Favour writes the `reviews` table in `db/migrations/002_reviews.sql`. Claude reviews the attempt and doesn't give the solution first. `bash db/check.sh` tests it.
+**Current exercise:** Favour writes the GitHub Actions workflow for task 0.3. Claude explains first, then reviews the attempt and doesn't give the solution first.
