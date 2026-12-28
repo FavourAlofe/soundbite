@@ -1,0 +1,294 @@
+# CLAUDE.md: SoundBite
+
+A Letterboxd for music albums. Last updated: 2026-12-28.
+
+This file is the source of truth for the project. If code or conversation conflicts with it, stop and ask, then update it.
+
+**Status labels**
+- **DECIDED**: Favour chose this. Don't change it without asking.
+- **PROPOSED**: Claude recommended this and Favour hasn't confirmed it. Don't build on it until it's confirmed.
+- **OPEN**: an unanswered question, listed under "Open questions".
+
+## 1. Working agreement for Claude
+
+1. **Ask before each step.** Say what the step is, why it's next, and which files it touches. Wait for a yes.
+2. **Don't assume on things that matter.** If a feature, tool, cost or design decision isn't covered here, add it to "Open questions" and ask.
+3. **Teach first.** Explain the concept, let Favour attempt it, then review the attempt like a pull request. Don't hand over a full solution before an attempt unless asked.
+4. **Check understanding.** Before moving on, Favour explains the finished feature in their own words.
+5. **Keep it simple.** Pick the plainest option that works. Settle small details with a sensible default and mention it in one line; ask only when the answer changes what gets built. Keep steps small: one feature per branch.
+6. **Match the level.** Favour is a third-year CS student, new to React and TypeScript, and a novice at SQL. Define new terms when they first come up.
+7. **Be honest.** Point out mistakes, risks and weak design choices, including Claude's own.
+8. **Protect the scope.** Check new ideas against section 3 before building them.
+9. **Keep this file current.** Update decisions, questions and progress at the end of each step.
+10. **Never spend money unasked.** Don't buy anything, start a paid plan or add a card without Favour's explicit yes.
+
+## 2. Purpose
+
+A social web app where members rate and review music albums, show off their favourites, add friends, and compare taste.
+
+**Goals, in priority order**
+1. Learn full-stack software engineering best practices.
+2. Be able to understand and explain every design choice.
+3. Produce a strong portfolio project without it taking too long.
+4. Leave room for a mobile app later.
+
+**How it differs:** Musicboard and Record Club already cover similar ground. Taste match is this project's signature feature.
+
+## 3. Features
+
+### In scope (DECIDED)
+- Sign up, then log in with email or username.
+- A verified account is required to use the app. Everyone else sees only the sign-up, login, verification and password reset pages.
+- Reset a forgotten password by email.
+- Delete account.
+- Find albums.
+- Review albums with a star rating (half stars allowed), text, or both. One editable review per album.
+- Like or dislike reviews.
+- Comment on reviews.
+- Show an ordered top 4 albums on the profile. They don't have to be reviewed.
+- Follow members instantly (one-way), and see their ratings and reviews.
+- Taste match: compare two members' ratings.
+- Reviews, ratings and top 4s are visible to every verified, logged-in member.
+
+### Not now (DECIDED)
+- Private accounts and visibility rules. Broader authorization may come later.
+- Top 5 or top 10 lists.
+- App-wide album rankings.
+- Mobile app. It comes after the web version.
+
+### Not now (PROPOSED)
+- Direct messages, recommendations, custom lists, image uploads, real-time notifications, and microservices.
+
+## 4. Tech stack
+
+DECIDED.
+
+| Part | Choice | Why |
+|---|---|---|
+| Language | TypeScript | One language for web, API and future mobile |
+| Web | React + Vite | Skills carry over to React Native |
+| API runtime | Node.js | Runs our TypeScript code on the server |
+| API framework | Express | Handles routes and requests; small and widely documented |
+| API style | REST | A set of conventions for URLs and HTTP methods; works for web and mobile |
+| Database | PostgreSQL | Users, reviews and friends are relational data |
+| Data access | Plain parameterized SQL, no ORM at first | Teaches SQL directly |
+| Album data | MusicBrainz API | Free for non-commercial use |
+| Cover images | Cover Art Archive | Uses the same IDs as MusicBrainz |
+| Mobile, later | React Native + Expo | Can reuse types, validation and API client |
+
+### Hosting, email and costs (DECIDED)
+
+**Rule:** use the tools and workflow a real team would, on free tiers, and pay only when a free option blocks us. Expected cost up to launch: $0.
+
+| Need | While building | Live | Free-tier catch (checked 2026-12-27) |
+|---|---|---|---|
+| Web app | Local Vite server | Render static site | None significant for this project |
+| API | Local Node.js | Render free web service | Sleeps after 15 idle minutes; takes about a minute to wake |
+| Database | Postgres in Docker | Neon free Postgres | 1 GB per project; sleeps when idle but wakes quickly |
+| Email | Mailpit in Docker (nothing is really sent) | Resend | 100 emails a day; needs a domain we own to email real users |
+| Automated checks | GitHub Actions | GitHub Actions | Free for public repositories |
+| Domain | Not needed | GitHub Student Developer Pack | Free for the first year only |
+
+- Avoid Render's free Postgres: it expires after 30 days.
+- Claim the student domain just before launch, so the free year isn't wasted. Check its renewal price first.
+- Without the student offer, a domain usually costs about US$10-20 a year.
+- Put web and API on subdomains of that domain so login cookies work reliably.
+- Optional later: pay for an always-on API only while job hunting, to avoid the slow wake-up.
+- Send email through one small module so the provider can be swapped.
+- Recheck free-tier limits before launch, because they change.
+
+### Testing (DECIDED)
+
+| Level | Tool | Covers |
+|---|---|---|
+| Unit | Vitest | Pure logic, such as taste match |
+| API | Vitest + Supertest, with a real test database | Routes, SQL, permissions |
+| Components | React Testing Library | Forms and interactive UI |
+| End-to-end | Playwright | One or two critical journeys, added near the end |
+
+### Repo layout (DECIDED)
+
+One repository using npm workspaces:
+
+```text
+apps/api          Express API
+apps/web          React app (added at the React step)
+apps/mobile       later
+packages/shared   shared types and validation (added when first needed)
+```
+
+## 5. High-level design
+
+```text
+React web app ----\
+                   >--- REST API ---> PostgreSQL
+Mobile app, later-/        |
+                           +--------> MusicBrainz + Cover Art Archive
+```
+
+- Clients talk only to our API. They never access the database directly.
+- Business rules and permission checks live in the API, so web and mobile get the same behaviour.
+- MusicBrainz code sits in one module, so the source can be replaced without touching the rest of the app.
+
+### Album data flow (DECIDED)
+1. A member submits a search. The API queries MusicBrainz.
+2. When someone opens an album, the API looks in our `albums` table first.
+3. If it's missing, the API fetches it and saves the ID, title, artist, year and cover link.
+4. Reviews, profiles and feeds read album details from our database.
+
+### MusicBrainz constraints
+- About 1 request per second per IP address. Going over returns HTTP 503.
+- Every request needs a User-Agent with the app name, version and contact details.
+- Non-commercial use is free. Commercial use means contacting MusicBrainz about a plan.
+- Search on submit, not on every keystroke.
+- Year and cover art can be missing, so the interface needs fallbacks.
+
+References: [rate limits](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting), [API overview](https://musicbrainz.org/doc/MusicBrainz_API)
+
+### Taste match (DECIDED)
+
+1. Take the albums both members have rated. Ignore text-only reviews.
+2. Score each one: `closeness = max(0, 1 - difference / 3)`.
+3. Average the scores and show a percentage.
+4. Under 5 shared albums, show "Not enough albums in common yet".
+5. Always show the count: "77% match, based on 12 shared albums".
+
+| Difference in stars | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3+ |
+|---|---|---|---|---|---|---|---|
+| Closeness | 100% | 83% | 67% | 50% | 33% | 17% | 0% |
+
+Example: 5/5, 4/3, 3.5/3, 5/3 and 2/2 average to 77%.
+
+Agreeing that an album is bad counts as shared taste. Albums only one person rated don't lower the score. Possible later upgrade: give albums both people loved extra weight.
+
+### Account deletion (DECIDED)
+
+One "are you sure?" step, then the account and everything tied to it is deleted: ratings, reviews, comments, likes, dislikes, follows, top 4 and sessions, plus other people's comments on its reviews. Use `ON DELETE CASCADE`.
+
+### Data model (draft)
+
+| Table | Purpose | Key rules |
+|---|---|---|
+| `users` | Accounts and profiles | Stores a password hash, never the password; email and username unique, ignoring case; usernames are 3-30 letters, numbers or underscores; records when email was verified |
+| `albums` | Albums saved on first use | ID is the MusicBrainz release group ID |
+| `reviews` | Rating plus optional text | Belongs to one user and one album; one per user per album; must have a rating, text, or both; ratings run from 0.5 to 5 in half steps |
+| `comments` | Comments on reviews | Belongs to one user and one review |
+| `review_reactions` | Likes and dislikes | One reaction per user per review |
+| `follows` | Who follows whom | One-way; no duplicates or following yourself |
+| `top_albums` | A member's top 4 | Positions 1-4, one album per position, no repeats |
+| `email_tokens` | Email verification and password reset links | Records its purpose; stores a hash of the token; expires; single use |
+
+Taste match uses only reviews that have a rating.
+
+Login session storage will be designed in the auth step.
+
+## 6. Engineering practices
+
+**Security**
+- Hash passwords with a trusted library. Never write custom cryptography.
+- Verification and reset links expire and work once. A password reset ends existing sessions. The response never reveals whether an email is registered.
+- Rate-limit login, sign-up and email requests.
+- Members can edit or delete only their own content. The server enforces this from day one, even without private accounts.
+- Validate all input on the server.
+- Use parameterized SQL queries to prevent SQL injection.
+- Keep secrets in environment variables and out of Git.
+
+**Data integrity**
+- Enforce important rules with database constraints, not only application code.
+- Change the schema through versioned migrations.
+
+**Code quality**
+- Use TypeScript strict mode, a linter and a formatter.
+- Prefer simple, readable code. Add an abstraction only when there's a real need.
+- Handle errors deliberately, with consistent API error responses.
+
+**Testing**
+- Write tests with each feature. Start with auth, ownership checks and taste match.
+- Use a fake MusicBrainz in tests so they don't depend on the network.
+
+**Workflow**
+- One task = one chat = one branch = one pull request. Never commit straight to `main` after the first commit.
+- Break only the current phase into tasks. Plan the next phase when it starts.
+- Before each commit, check the staged files for secrets and unrelated changes. Stage files by name.
+- End every task the same way: checks pass, Favour explains it, the box in section 9 is ticked and `HANDOFF.md` has the next prompt (both in the same pull request), then merge.
+- Run linting and tests automatically on every pull request.
+- Keep the README and this file up to date.
+
+**Definition of done:** it works, it's tested, errors are handled, docs are updated, and Favour can explain it.
+
+## 7. Decision log
+
+| # | Decision | Status | Why | Trade-off |
+|---|---|---|---|---|
+| D1 | Build a Letterboxd for music albums | DECIDED | More specific than a generic social clone | Similar apps exist |
+| D2 | Web first, mobile later | DECIDED | Keeps the first version manageable | No mobile app at launch |
+| D3 | Reviews attach to release groups, not releases | DECIDED | Editions of one album share one set of reviews | Can't review a specific edition |
+| D4 | Top 4 only | DECIDED | Simple and focused | Less customization |
+| D5 | Account required, content visible to all members | DECIDED | Avoids complex visibility rules | Visitors can't browse, so recruiters need a demo account |
+| D6 | Include taste match | DECIDED | Sets the app apart; good SQL practice | Needs overlapping ratings to be useful |
+| D7 | Separate REST API (Node.js + Express) | DECIDED | Shared by web and mobile | More setup than an all-in-one framework |
+| D8 | Save albums on first use | DECIDED | Faster pages, fewer API calls, survives MusicBrainz outages | Details can go stale |
+| D9 | Plain SQL before an ORM | DECIDED | Builds SQL skills | More code to write by hand |
+| D10 | Adding a friend is an instant, one-way follow | DECIDED | No request or approval flow | Not a mutual friendship |
+| D11 | One editable review per album | DECIDED | Simple; one rating per person per album | No history of relistens |
+| D12 | Half stars | DECIDED | More detail for ratings and taste match | Slightly fiddlier input |
+| D13 | A review can be a rating, text, or both | DECIDED | Low effort to take part | Text-only reviews don't count towards averages or taste match |
+| D14 | Top 4 is ordered; reviews not required | DECIDED | Quick to set up a profile | Must store positions |
+| D15 | Forgotten-password reset by email | DECIDED | Expected in a real app; teaches token security | Needs an email service |
+| D16 | Log in with email or username | DECIDED | Convenient, small extra cost | Usernames can't contain "@"; both must be unique, ignoring case |
+| D17 | One repo with npm workspaces | DECIDED | Shared types; web and API change together | A little setup |
+| D18 | Vitest, Supertest, React Testing Library, Playwright | DECIDED | One main test runner; realistic API tests | Several tools, introduced one at a time |
+| D19 | Name: SoundBite | DECIDED | Favour's choice; memorable and music-related | Common phrase, so the ideal domain may be taken |
+| D20 | Likes and dislikes on reviews | DECIDED | Lets members react either way | Dislikes may discourage some reviewers |
+| D21 | Lowest rating is half a star | DECIDED | Ten even steps | None significant |
+| D22 | Email verification required | DECIDED | Confirms reset emails will arrive; makes fake accounts harder | Extra sign-up step; doesn't stop someone with several emails |
+| D23 | Deleting an account deletes everything tied to it | DECIDED | Respects the member; leftover ratings can't inflate scores | Some discussions disappear |
+| D24 | Leave out album rankings for now | DECIDED | Protects the 10-12 week target | No app-wide chart at launch |
+| D25 | Taste match by average closeness on shared albums | DECIDED | Easy to explain and always 0-100% | Doesn't adjust for harsh or generous raters |
+| D26 | Render, Neon and Resend | DECIDED | Chosen by Claude to fit the cost rule | API is slow to wake |
+| D27 | Unverified accounts can't use the app | DECIDED | One simple rule | Members must open their email before trying it |
+| D28 | Local development in Docker, domain only at launch | DECIDED | Close to a real team workflow at no cost | Docker is one more tool to learn |
+| D29 | Usernames: 3-30 letters, numbers or underscores | DECIDED | Simple, and never confused with an email | No spaces or symbols |
+| D30 | One task per chat, branch and pull request | DECIDED | Small reviews; progress lives in the repo, not in chats | A little admin for each task |
+| D31 | Set up automated checks right after the `reviews` table | DECIDED | Every later pull request gets checked | Some setup before there's an app |
+
+## 8. Open questions
+
+Add new ones here as `- [ ] question`. When one is answered, record it in the decision log and remove it from this list.
+
+- [ ] Should review text have a maximum length, and what should it be?
+- [ ] Should empty review text (`''`) count as text?
+- [ ] If an album is deleted, should its reviews be deleted too, or should the deletion be blocked?
+
+## 9. Roadmap
+
+Target: 10-12 weeks at 8-10 hours a week. Each step needs Favour's go-ahead before it starts.
+
+| Done | Step | Weeks |
+|---|---|---|
+| [ ] | **0. Design:** finish the tables, first automated checks **(current)** | 0.5 |
+| [ ] | **1. Foundation:** repo, Docker, linting, more automated checks, first free deployment | 1 |
+| [ ] | **2. API basics:** TypeScript, Express, album search and saving | 1.5 |
+| [ ] | **3. Auth:** sign up, log in, sessions, email verification, password reset | 2.5 |
+| [ ] | **4. Reviews API:** create, edit and delete, with ownership checks | 1 |
+| [ ] | **5. React:** auth, search, album and profile pages | 2 |
+| [ ] | **6. Social:** follows, feed, reactions, comments, top 4 | 1.5 |
+| [ ] | **7. Taste match** | 0.5 |
+| [ ] | **8. Launch:** domain, real email, demo account, README, diagram | 1 |
+| | **Total** | **11.5** |
+| [ ] | **Later:** mobile app | |
+
+**If we fall behind (PROPOSED), cut in this order:** Playwright tests, dislikes, comments. Never cut security, API tests or taste match.
+
+### Current phase: 0. Design
+
+Each box is one task. Tick it in that task's pull request.
+
+- [x] 0.1 `users` and `albums` tables
+- [ ] 0.2 `reviews` table **(current)**
+- [ ] 0.3 Automated checks: GitHub Actions runs `db/check.sh` on every pull request, then protect `main`
+- [ ] 0.4 `comments` and `review_reactions` tables
+- [ ] 0.5 `follows` and `top_albums` tables
+- [ ] 0.6 `email_tokens` table
+
+**Current exercise:** Favour writes the `reviews` table in `db/migrations/002_reviews.sql`. Claude reviews the attempt and doesn't give the solution first. `bash db/check.sh` tests it.
