@@ -27,3 +27,13 @@ BEGIN
   IF got = wanted THEN RETURN 'PASS  ' || label; END IF;
   RETURN 'FAIL  ' || label || ' (wanted ' || wanted || ', got ' || got || detail || ')';
 END $$ LANGUAGE plpgsql;
+
+-- Turns a short ID like '2' or 'b1' into a full UUID. NULL stays NULL.
+CREATE FUNCTION pg_temp.full_id(short TEXT) RETURNS TEXT AS $$
+  SELECT '00000000-0000-0000-0000-' || lpad(short, 12, '0')
+$$ LANGUAGE sql;
+
+-- Raises an error, with the given message, if the condition is true.
+CREATE FUNCTION pg_temp.fail_if(condition TEXT, message TEXT) RETURNS TEXT AS $$
+  SELECT format('DO $x$ BEGIN IF %s THEN RAISE EXCEPTION %L; END IF; END $x$;', condition, message)
+$$ LANGUAGE sql;
