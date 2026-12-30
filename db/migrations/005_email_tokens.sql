@@ -21,9 +21,10 @@ CREATE TABLE email_tokens (
   user_id UUID,
   purpose VARCHAR(15) CHECK (purpose IN ('verify_email', 'reset_password')),
   token_hash TEXT NOT NULL UNIQUE,
-  expires_at TIMESTAMPTZ NOT NULL CHECK (expires_at > created_at),
+  expires_at TIMESTAMPTZ NOT NULL, 
   created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
   
   CONSTRAINT email_tokens_pk PRIMARY KEY(user_id, purpose),
-  CONSTRAINT user_id_fk FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+  CONSTRAINT user_id_fk FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT expires_at_after_created_at CHECK (expires_at > created_at)
 );

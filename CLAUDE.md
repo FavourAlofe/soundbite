@@ -13,9 +13,12 @@ This file is the source of truth for the project. If code or conversation confli
 
 1. **Ask before each step.** Say what the step is, why it's next, and which files it touches. Wait for a yes.
 2. **Don't assume on things that matter.** If a feature, tool, cost or design decision isn't covered here, add it to "Open questions" and ask.
-3. **Teach first.** Explain the concept, let Favour attempt it, then review the attempt like a pull request. Don't hand over a full solution before an attempt unless asked.
-4. **Check understanding.** Before moving on, Favour explains the finished feature in their own words.
-5. **Keep it simple.** Pick the plainest option that works. Settle small details with a sensible default and mention it in one line; ask only when the answer changes what gets built. Keep steps small: one feature per branch.
+3. **Split the work by what it teaches (D43).**
+   - **Claude writes the setup:** config files, linting, Docker and test boilerplate. Explain the choices that matter, then Favour reviews it.
+   - **Favour writes the parts worth explaining in an interview:** API routes, auth logic, SQL joins, React components and taste match. Explain the concept, let Favour attempt it, then review the attempt like a pull request, with hints. Don't hand over a full solution before an attempt unless asked.
+   - **Keep teaching short.** Explain only what's new.
+4. **Check understanding.** Before moving on, ask one or two questions that Favour answers in their own words. Include setup Claude wrote.
+5. **Keep it simple.** Pick the plainest option that works. Settle small details with a sensible default and mention it in one line; ask only when the answer changes what gets built. Each branch delivers one useful piece of work, not a fragment such as a single table.
 6. **Match the level.** Favour is a third-year CS student, new to React and TypeScript, and a novice at SQL. Define new terms when they first come up.
 7. **Be honest.** Point out mistakes, risks and weak design choices, including Claude's own.
 8. **Protect the scope.** Check new ideas against section 3 before building them.
@@ -249,7 +252,7 @@ Login session storage will be designed in the auth step.
 | D27 | Unverified accounts can't use the app | DECIDED | One simple rule | Members must open their email before trying it |
 | D28 | Local development in Docker, domain only at launch | DECIDED | Close to a real team workflow at no cost | Docker is one more tool to learn |
 | D29 | Usernames: 3-30 letters, numbers or underscores | DECIDED | Simple, and never confused with an email | No spaces or symbols |
-| D30 | One task per chat, branch and pull request | DECIDED | Small reviews; progress lives in the repo, not in chats | A little admin for each task |
+| D30 | One task per chat, branch and pull request | DECIDED | Focused reviews; progress lives in the repo, not in chats | A little admin for each task |
 | D31 | Set up automated checks right after the `reviews` table | DECIDED | Every later pull request gets checked | Some setup before there's an app |
 | D32 | Review text is at most 5,000 characters | DECIDED | Room for a proper review; blocks huge pastes | Very long reviews don't fit |
 | D33 | An album with reviews can't be deleted | DECIDED | Removing an album can't silently wipe members' reviews | Its reviews must be dealt with first |
@@ -262,6 +265,7 @@ Login session storage will be designed in the auth step.
 | D40 | Verification links last 24 hours, reset links 1 hour | DECIDED | A reset link can take over an account, so it gets less time | Slow emails can mean expired links |
 | D41 | Asking for a new link cancels the older one of the same kind | DECIDED | At most one working link per member per purpose; the database can enforce it | If two emails arrive, only the newest works |
 | D42 | A token's row is deleted once it's used | DECIDED | Simplest way to make links single use | Can't tell "already used" from "never existed" |
+| D43 | Claude writes the setup; Favour writes the core features; tasks are bigger and teaching is shorter | DECIDED | Moves faster while keeping practice on the skills that matter most | Less hands-on practice with tooling |
 
 ## 8. Open questions
 
