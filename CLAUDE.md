@@ -176,7 +176,7 @@ One "are you sure?" step, then the account and everything tied to it is deleted:
 | `review_reactions` | Likes and dislikes | One reaction per user per review; the API rejects reactions to your own review |
 | `follows` | Who follows whom | One-way; no duplicates or following yourself |
 | `top_albums` | A member's top 4 | Positions 1-4, one album per position, no repeats; gaps are allowed |
-| `email_tokens` | Email verification and password reset links | Records its purpose; stores a hash of the token; expires; single use |
+| `email_tokens` | Email verification and password reset links | Records its purpose; stores a hash of the token, never the token; verification lasts 24 hours, reset 1 hour; one per user per purpose, so a new link replaces the old one; deleted once used |
 
 Taste match uses only reviews that have a rating.
 
@@ -259,6 +259,9 @@ Login session storage will be designed in the auth step.
 | D37 | Members can't like or dislike their own review | DECIDED | Stops people boosting their own reviews | The API must enforce it, because a `CHECK` can't look at another table |
 | D38 | An album in someone's top 4 can't be deleted | DECIDED | Same rule as D33; members never silently lose a pick | A faulty album must be corrected, or its picks moved, first |
 | D39 | A top 4 can have gaps | DECIDED | Four independent slots; the database can enforce every rule | The profile page must handle empty slots |
+| D40 | Verification links last 24 hours, reset links 1 hour | DECIDED | A reset link can take over an account, so it gets less time | Slow emails can mean expired links |
+| D41 | Asking for a new link cancels the older one of the same kind | DECIDED | At most one working link per member per purpose; the database can enforce it | If two emails arrive, only the newest works |
+| D42 | A token's row is deleted once it's used | DECIDED | Simplest way to make links single use | Can't tell "already used" from "never existed" |
 
 ## 8. Open questions
 
@@ -270,8 +273,8 @@ Target: 10-12 weeks at 8-10 hours a week. Each step needs Favour's go-ahead befo
 
 | Done | Step | Weeks |
 |---|---|---|
-| [ ] | **0. Design:** finish the tables, first automated checks **(current)** | 0.5 |
-| [ ] | **1. Foundation:** repo, Docker, linting, more automated checks, first free deployment | 1 |
+| [x] | **0. Design:** finish the tables, first automated checks | 0.5 |
+| [ ] | **1. Foundation:** repo, Docker, linting, more automated checks, first free deployment **(next)** | 1 |
 | [ ] | **2. API basics:** TypeScript, Express, album search and saving | 1.5 |
 | [ ] | **3. Auth:** sign up, log in, sessions, email verification, password reset | 2.5 |
 | [ ] | **4. Reviews API:** create, edit and delete, with ownership checks | 1 |
@@ -284,7 +287,7 @@ Target: 10-12 weeks at 8-10 hours a week. Each step needs Favour's go-ahead befo
 
 **If we fall behind (PROPOSED), cut in this order:** Playwright tests, dislikes, comments. Never cut security, API tests or taste match.
 
-### Current phase: 0. Design
+### Finished phase: 0. Design
 
 Each box is one task. Tick it in that task's pull request.
 
@@ -293,6 +296,6 @@ Each box is one task. Tick it in that task's pull request.
 - [x] 0.3 Automated checks: GitHub Actions runs `db/check.sh` on every pull request, then protect `main`
 - [x] 0.4 `comments` and `review_reactions` tables
 - [x] 0.5 `follows` and `top_albums` tables
-- [ ] 0.6 `email_tokens` table **(current)**
+- [x] 0.6 `email_tokens` table
 
-**Current exercise:** Favour writes the migration for task 0.6. Claude explains first, then reviews the attempt and doesn't give the solution first.
+**Next:** break phase 1 (Foundation) into tasks with Favour and list them here. Phase 1 starts only with Favour's go-ahead.
