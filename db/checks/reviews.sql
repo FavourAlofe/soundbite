@@ -1,34 +1,11 @@
 -- Checks the reviews table against the rules in 002_reviews.sql.
--- Run after 001 and 002. Prints PASS or FAIL, then undoes its test data.
-\set QUIET on
-\pset tuples_only on
-\pset format unaligned
-SET client_min_messages = warning;
+-- Run by check.sh. Prints PASS or FAIL, then undoes its test data.
 BEGIN;
 
 INSERT INTO users (id, username, email, password_hash) VALUES
   ('00000000-0000-0000-0000-000000000001', 'test_user', 'test@example.com', 'x');
 INSERT INTO albums (id, title, artist) VALUES
   ('00000000-0000-0000-0000-0000000000a1', 'Test Album', 'Test Artist');
-
--- Runs one insert, compares the outcome with what we wanted, and undoes it.
--- wanted: 'ok', or the kind of rule that should reject it.
-CREATE FUNCTION pg_temp.try(label TEXT, wanted TEXT, statement TEXT) RETURNS TEXT AS $$
-DECLARE got TEXT; detail TEXT := '';
-BEGIN
-  BEGIN
-    EXECUTE statement;
-    RAISE EXCEPTION USING ERRCODE = 'ZZ001';   -- worked: undo it
-  EXCEPTION
-    WHEN SQLSTATE 'ZZ001'       THEN got := 'ok';
-    WHEN check_violation        THEN got := 'check';
-    WHEN unique_violation       THEN got := 'unique';
-    WHEN foreign_key_violation  THEN got := 'reference';
-    WHEN OTHERS                 THEN got := 'error'; detail := ': ' || SQLERRM;
-  END;
-  IF got = wanted THEN RETURN 'PASS  ' || label; END IF;
-  RETURN 'FAIL  ' || label || ' (wanted ' || wanted || ', got ' || got || detail || ')';
-END $$ LANGUAGE plpgsql;
 
 CREATE FUNCTION pg_temp.review(rating TEXT, body TEXT, person TEXT DEFAULT '1', album TEXT DEFAULT 'a1')
 RETURNS TEXT AS $$
@@ -54,6 +31,10 @@ SELECT pg_temp.try('4.3 is rejected',            'check',     pg_temp.review('4.
 SELECT pg_temp.try('second review is rejected',  'unique',    pg_temp.review('4', NULL) || pg_temp.review('3', NULL));
 SELECT pg_temp.try('unknown user is rejected',   'reference', pg_temp.review('4', NULL, '9'));
 SELECT pg_temp.try('unknown album is rejected',  'reference', pg_temp.review('4', NULL, '1', 'a9'));
+SELECT pg_temp.try('no user is rejected',        'missing user_id',
+  'INSERT INTO reviews (album_id, rating) VALUES (''00000000-0000-0000-0000-0000000000a1'', 4)');
+SELECT pg_temp.try('no album is rejected',       'missing album_id',
+  'INSERT INTO reviews (user_id, rating) VALUES (''00000000-0000-0000-0000-000000000001'', 4)');
 SELECT pg_temp.try('4.5 is stored exactly',      'ok',        pg_temp.review('4.5', NULL) ||
   'DO $x$ BEGIN IF (SELECT rating FROM reviews LIMIT 1) <> 4.5 THEN RAISE EXCEPTION ''4.5 was changed when saved''; END IF; END $x$');
 SELECT pg_temp.try('created_at fills itself in', 'ok',        pg_temp.review('4', NULL) ||

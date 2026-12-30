@@ -1,6 +1,6 @@
 # CLAUDE.md: SoundBite
 
-A Letterboxd for music albums. Last updated: 2026-12-29.
+A Letterboxd for music albums. Last updated: 2026-12-30.
 
 This file is the source of truth for the project. If code or conversation conflicts with it, stop and ask, then update it.
 
@@ -172,8 +172,8 @@ One "are you sure?" step, then the account and everything tied to it is deleted:
 | `users` | Accounts and profiles | Stores a password hash, never the password; email and username unique, ignoring case; usernames are 3-30 letters, numbers or underscores; records when email was verified |
 | `albums` | Albums saved on first use | ID is the MusicBrainz release group ID |
 | `reviews` | Rating plus optional text | Belongs to one user and one album; one per user per album; must have a rating, text, or both; ratings run from 0.5 to 5 in half steps; text is at most 5,000 characters and can't be blank |
-| `comments` | Comments on reviews | Belongs to one user and one review |
-| `review_reactions` | Likes and dislikes | One reaction per user per review |
+| `comments` | Comments on reviews | Belongs to one user and one review; flat, no replies to comments; text is at most 1,000 characters and can't be blank |
+| `review_reactions` | Likes and dislikes | One reaction per user per review; the API rejects reactions to your own review |
 | `follows` | Who follows whom | One-way; no duplicates or following yourself |
 | `top_albums` | A member's top 4 | Positions 1-4, one album per position, no repeats |
 | `email_tokens` | Email verification and password reset links | Records its purpose; stores a hash of the token; expires; single use |
@@ -254,6 +254,9 @@ Login session storage will be designed in the auth step.
 | D32 | Review text is at most 5,000 characters | DECIDED | Room for a proper review; blocks huge pastes | Very long reviews don't fit |
 | D33 | An album with reviews can't be deleted | DECIDED | Removing an album can't silently wipe members' reviews | Its reviews must be dealt with first |
 | D34 | Review text can't be blank (empty or only whitespace) | DECIDED | Stops empty reviews | A rating-only review must leave the text out, not send `''` |
+| D35 | Comments are at most 1,000 characters and can't be blank | DECIDED | Keeps comments shorter than reviews; stops empty ones | Long replies don't fit |
+| D36 | Comments are a flat list under a review, with no replies to comments | DECIDED | Simple table, queries and interface | Harder to follow a back-and-forth |
+| D37 | Members can't like or dislike their own review | DECIDED | Stops people boosting their own reviews | The API must enforce it, because a `CHECK` can't look at another table |
 
 ## 8. Open questions
 
@@ -286,8 +289,8 @@ Each box is one task. Tick it in that task's pull request.
 - [x] 0.1 `users` and `albums` tables
 - [x] 0.2 `reviews` table
 - [x] 0.3 Automated checks: GitHub Actions runs `db/check.sh` on every pull request, then protect `main`
-- [ ] 0.4 `comments` and `review_reactions` tables **(current)**
-- [ ] 0.5 `follows` and `top_albums` tables
+- [x] 0.4 `comments` and `review_reactions` tables
+- [ ] 0.5 `follows` and `top_albums` tables **(current)**
 - [ ] 0.6 `email_tokens` table
 
-**Current exercise:** Favour writes the migration for task 0.4. Claude explains first, then reviews the attempt and doesn't give the solution first.
+**Current exercise:** Favour writes the migration for task 0.5. Claude explains first, then reviews the attempt and doesn't give the solution first.
