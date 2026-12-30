@@ -16,6 +16,7 @@ Things to know:
 - Not decided yet: the longest comment allowed, and whether blank comments are rejected as they are for reviews. Ask Favour first.
 - Deleting a user or a review must also delete its comments and reactions (`ON DELETE CASCADE`).
 - `db/check.sh` only runs `db/checks/reviews.sql`, so checks for the new tables need adding to it.
+- Gap Favour found in 0.3: no check tries a review with no user or no album, so removing `NOT NULL` from either column still passes. Add both to `db/checks/reviews.sql`. Its `try` function reports this kind of error as `error`, so it needs a case for `not_null_violation`.
 - GitHub Actions runs `db/check.sh` on every pull request (`.github/workflows/checks.yml`). It fails if a check prints FAIL or the SQL has an error.
 - The GitHub CLI (`gh`) is installed and signed in.
 
