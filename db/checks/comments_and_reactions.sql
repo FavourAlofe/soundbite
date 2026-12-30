@@ -12,11 +12,6 @@ INSERT INTO reviews (id, user_id, album_id, rating) VALUES
   ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-000000000001',
    '00000000-0000-0000-0000-0000000000a1', 4);
 
--- Turns a short ID like '2' or 'b1' into a full UUID. NULL stays NULL.
-CREATE FUNCTION pg_temp.full_id(short TEXT) RETURNS TEXT AS $$
-  SELECT '00000000-0000-0000-0000-' || lpad(short, 12, '0')
-$$ LANGUAGE sql;
-
 CREATE FUNCTION pg_temp.comment(body TEXT, person TEXT DEFAULT '2', review TEXT DEFAULT 'b1')
 RETURNS TEXT AS $$
   SELECT format('INSERT INTO comments (user_id, review_id, body) VALUES (%L, %L, %L);',
@@ -27,11 +22,6 @@ CREATE FUNCTION pg_temp.react(reaction TEXT, person TEXT DEFAULT '2', review TEX
 RETURNS TEXT AS $$
   SELECT format('INSERT INTO review_reactions (user_id, review_id, reaction) VALUES (%L, %L, %s);',
     pg_temp.full_id(person), pg_temp.full_id(review), reaction)
-$$ LANGUAGE sql;
-
--- Raises an error, with the given message, if the condition is true.
-CREATE FUNCTION pg_temp.fail_if(condition TEXT, message TEXT) RETURNS TEXT AS $$
-  SELECT format('DO $x$ BEGIN IF %s THEN RAISE EXCEPTION %L; END IF; END $x$;', condition, message)
 $$ LANGUAGE sql;
 
 SELECT pg_temp.try('comment is saved',                 'ok',        pg_temp.comment('Agreed'));

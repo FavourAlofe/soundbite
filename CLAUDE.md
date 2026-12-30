@@ -175,7 +175,7 @@ One "are you sure?" step, then the account and everything tied to it is deleted:
 | `comments` | Comments on reviews | Belongs to one user and one review; flat, no replies to comments; text is at most 1,000 characters and can't be blank |
 | `review_reactions` | Likes and dislikes | One reaction per user per review; the API rejects reactions to your own review |
 | `follows` | Who follows whom | One-way; no duplicates or following yourself |
-| `top_albums` | A member's top 4 | Positions 1-4, one album per position, no repeats |
+| `top_albums` | A member's top 4 | Positions 1-4, one album per position, no repeats; gaps are allowed |
 | `email_tokens` | Email verification and password reset links | Records its purpose; stores a hash of the token; expires; single use |
 
 Taste match uses only reviews that have a rating.
@@ -257,6 +257,8 @@ Login session storage will be designed in the auth step.
 | D35 | Comments are at most 1,000 characters and can't be blank | DECIDED | Keeps comments shorter than reviews; stops empty ones | Long replies don't fit |
 | D36 | Comments are a flat list under a review, with no replies to comments | DECIDED | Simple table, queries and interface | Harder to follow a back-and-forth |
 | D37 | Members can't like or dislike their own review | DECIDED | Stops people boosting their own reviews | The API must enforce it, because a `CHECK` can't look at another table |
+| D38 | An album in someone's top 4 can't be deleted | DECIDED | Same rule as D33; members never silently lose a pick | A faulty album must be corrected, or its picks moved, first |
+| D39 | A top 4 can have gaps | DECIDED | Four independent slots; the database can enforce every rule | The profile page must handle empty slots |
 
 ## 8. Open questions
 
@@ -290,7 +292,7 @@ Each box is one task. Tick it in that task's pull request.
 - [x] 0.2 `reviews` table
 - [x] 0.3 Automated checks: GitHub Actions runs `db/check.sh` on every pull request, then protect `main`
 - [x] 0.4 `comments` and `review_reactions` tables
-- [ ] 0.5 `follows` and `top_albums` tables **(current)**
-- [ ] 0.6 `email_tokens` table
+- [x] 0.5 `follows` and `top_albums` tables
+- [ ] 0.6 `email_tokens` table **(current)**
 
-**Current exercise:** Favour writes the migration for task 0.5. Claude explains first, then reviews the attempt and doesn't give the solution first.
+**Current exercise:** Favour writes the migration for task 0.6. Claude explains first, then reviews the attempt and doesn't give the solution first.
