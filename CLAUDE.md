@@ -1,6 +1,6 @@
 # CLAUDE.md: SoundBite
 
-A Letterboxd for music albums. Last updated: 2026-12-28.
+A Letterboxd for music albums. Last updated: 2026-12-29.
 
 This file is the source of truth for the project. If code or conversation conflicts with it, stop and ask, then update it.
 
@@ -285,9 +285,9 @@ Each box is one task. Tick it in that task's pull request.
 
 - [x] 0.1 `users` and `albums` tables
 - [x] 0.2 `reviews` table
-- [ ] 0.3 Automated checks: GitHub Actions runs `db/check.sh` on every pull request, then protect `main` **(current)**
-- [ ] 0.4 `comments` and `review_reactions` tables
+- [x] 0.3 Automated checks: GitHub Actions runs `db/check.sh` on every pull request, then protect `main`
+- [ ] 0.4 `comments` and `review_reactions` tables **(current)**
 - [ ] 0.5 `follows` and `top_albums` tables
 - [ ] 0.6 `email_tokens` table
 
-**Current exercise:** Favour writes the GitHub Actions workflow for task 0.3. Claude explains first, then reviews the attempt and doesn't give the solution first.
+**Current exercise:** Favour writes the migration for task 0.4. Claude explains first, then reviews the attempt and doesn't give the solution first.
