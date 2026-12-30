@@ -1,0 +1,24 @@
+name: Continuous Integration
+
+on: pull_request
+
+jobs:
+  check: 
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get Repo
+        uses: actions/checkout@v7
+      - name: Start Container 
+        run: > 
+          docker run --name soundbite-db -e POSTGRES_PASSWORD=dev 
+          -p 5432:5432 -d postgres:16
+      - name: Wait until PostgreSQL Server is Running
+        timeout-minutes: 5
+        run: |
+          until pg_isready -h localhost -p 5432 -U postgres; do
+          echo "Waiting for PostgreSQL to be ready..."
+          sleep 1
+          done 
+      - name: Run Check
+        run: bash db/check.sh
