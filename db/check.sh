@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds a throwaway database from the migrations and runs every file in checks/.
-# Needs the soundbite-db container (see HANDOFF.md). Never touches your real data.
+# Needs the soundbite-db container (npm run db:start). Never touches your real data.
 set -euo pipefail
 cd "$(dirname "$0")"
 

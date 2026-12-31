@@ -8,11 +8,29 @@ A Letterboxd for music albums: rate and review albums, show off your top 4, foll
 
 ## Run it locally
 
-You need Node.js 26. With [fnm](https://github.com/Schniz/fnm), run `fnm install` in this folder.
+You need Docker and Node.js 26. With [fnm](https://github.com/Schniz/fnm), run `fnm install` in this folder.
 
 ```bash
 npm install
 ```
+
+Create your local settings file:
+
+```bash
+cp .env.example .env
+```
+
+Start PostgreSQL, then create the tables:
+
+```bash
+npm run db:start
+```
+
+```bash
+npm run db:migrate
+```
+
+Start the API:
 
 ```bash
 npm run dev
@@ -20,7 +38,13 @@ npm run dev
 
 The API runs at http://localhost:3000 and restarts when you save a file.
 
+Your data is kept when the database stops or its container is removed. To stop it, run `docker compose down`. Adding `-v` also deletes the data.
+
+After pulling a new file in `db/migrations`, run `npm run db:migrate` again. It applies only what's missing.
+
 ## Checks
+
+The tests need the database running. They use their own database, so your data is safe.
 
 | Command | What it does |
 |---|---|
@@ -36,6 +60,7 @@ GitHub Actions runs these on every pull request, along with the database checks 
 ## Layout
 
 ```text
+compose.yaml     local PostgreSQL
 apps/api         Express API
 db/migrations    database schema, as numbered SQL files
 db/checks        checks that the schema enforces its rules

@@ -1,6 +1,6 @@
 # CLAUDE.md: SoundBite
 
-A Letterboxd for music albums. Last updated: 2026-12-30.
+A Letterboxd for music albums. Last updated: 2026-12-31.
 
 This file is the source of truth for the project. If code or conversation conflicts with it, stop and ask, then update it.
 
@@ -305,7 +305,7 @@ Each box is one task. Tick it in that task's pull request.
   - Delivers: an API that starts locally, with linting, type checks and tests on every pull request.
   - Claude: npm workspaces, strict TypeScript, ESLint, Prettier, Vitest and Supertest setup, GitHub Actions changes, starter README.
   - Favour: `GET /health` and its test, after a short introduction to APIs and testing.
-- [ ] **1.2 A database that keeps its data** (branch `database-setup`)
+- [x] **1.2 A database that keeps its data** (branch `database-setup`)
   - Delivers: one command to start Postgres, one to apply new migrations, and an API that can query the database.
   - Claude: Docker Compose file, migration script and its tests, connection setup, `.env.example`.
   - Favour: `GET /health/db`, including what happens when the database is down.

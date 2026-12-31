@@ -1,0 +1,24 @@
+# The local development database. Start it with: npm run db:start
+name: soundbite
+
+services:
+  db:
+    image: postgres:16
+    container_name: soundbite-db # db/check.sh looks for this name
+    environment:
+      POSTGRES_PASSWORD: dev # local only, so it's safe to commit
+      POSTGRES_DB: soundbite
+    ports:
+      - '127.0.0.1:5432:5432' # reachable from this computer only
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # Postgres starts briefly without network access while it sets itself up.
+      # Checking over the network (-h) waits for the real start.
+      test: ['CMD', 'pg_isready', '-h', 'localhost', '-U', 'postgres']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres_data:
