@@ -19,7 +19,7 @@ This file is the source of truth for the project. If code or conversation confli
    - **Keep teaching short.** Explain only what's new.
 4. **Check understanding.** Before moving on, ask one or two questions that Favour answers in their own words. Include setup Claude wrote.
 5. **Keep it simple.** Pick the plainest option that works. Settle small details with a sensible default and mention it in one line; ask only when the answer changes what gets built. Each branch delivers one useful piece of work, not a fragment such as a single table.
-6. **Match the level.** Favour is a third-year CS student, new to React and TypeScript, and a novice at SQL. Define new terms when they first come up.
+6. **Match the level.** Favour is a third-year CS student, new to React, TypeScript, writing APIs and automated testing, and a novice at SQL. Define new terms when they first come up.
 7. **Be honest.** Point out mistakes, risks and weak design choices, including Claude's own.
 8. **Protect the scope.** Check new ideas against section 3 before building them.
 9. **Keep this file current.** Update decisions, questions and progress at the end of each step.
@@ -70,7 +70,7 @@ DECIDED.
 |---|---|---|
 | Language | TypeScript | One language for web, API and future mobile |
 | Web | React + Vite | Skills carry over to React Native |
-| API runtime | Node.js | Runs our TypeScript code on the server |
+| API runtime | Node.js 26, installed with fnm | Runs our TypeScript code on the server; fnm switches Node versions per project |
 | API framework | Express | Handles routes and requests; small and widely documented |
 | API style | REST | A set of conventions for URLs and HTTP methods; works for web and mobile |
 | Database | PostgreSQL | Users, reviews and friends are relational data |
@@ -266,6 +266,10 @@ Login session storage will be designed in the auth step.
 | D41 | Asking for a new link cancels the older one of the same kind | DECIDED | At most one working link per member per purpose; the database can enforce it | If two emails arrive, only the newest works |
 | D42 | A token's row is deleted once it's used | DECIDED | Simplest way to make links single use | Can't tell "already used" from "never existed" |
 | D43 | Claude writes the setup; Favour writes the core features; tasks are bigger and teaching is shorter | DECIDED | Moves faster while keeping practice on the skills that matter most | Less hands-on practice with tooling |
+| D44 | ESLint for linting, Prettier for formatting | DECIDED | Widely used, with strong TypeScript and React support | Two tools to set up instead of one |
+| D45 | Apply migrations with a small script of our own | DECIDED | Works with files 001-005 unchanged; Favour can explain every line | We maintain it, and it's less proven than a library |
+| D46 | First deployment is a tiny Express API with `/health` and `/health/db` | DECIDED | Proves hosting and the database work while there's little to debug | Brings a little Express forward from phase 2 |
+| D47 | Node.js 26, managed with fnm | DECIDED | Long-term support until April 2029 | Everyone working on the project must install it |
 
 ## 8. Open questions
 
@@ -278,7 +282,7 @@ Target: 10-12 weeks at 8-10 hours a week. Each step needs Favour's go-ahead befo
 | Done | Step | Weeks |
 |---|---|---|
 | [x] | **0. Design:** finish the tables, first automated checks | 0.5 |
-| [ ] | **1. Foundation:** repo, Docker, linting, more automated checks, first free deployment **(next)** | 1 |
+| [ ] | **1. Foundation:** repo, Docker, linting, more automated checks, first free deployment **(current)** | 1 |
 | [ ] | **2. API basics:** TypeScript, Express, album search and saving | 1.5 |
 | [ ] | **3. Auth:** sign up, log in, sessions, email verification, password reset | 2.5 |
 | [ ] | **4. Reviews API:** create, edit and delete, with ownership checks | 1 |
@@ -291,9 +295,26 @@ Target: 10-12 weeks at 8-10 hours a week. Each step needs Favour's go-ahead befo
 
 **If we fall behind (PROPOSED), cut in this order:** Playwright tests, dislikes, comments. Never cut security, API tests or taste match.
 
-### Finished phase: 0. Design
+### Current phase: 1. Foundation
 
 Each box is one task. Tick it in that task's pull request.
+
+- [ ] **1.1 A running, checked API** (branch `api-foundation`)
+  - Delivers: an API that starts locally, with linting, type checks and tests on every pull request.
+  - Claude: npm workspaces, strict TypeScript, ESLint, Prettier, Vitest and Supertest setup, GitHub Actions changes, starter README.
+  - Favour: `GET /health` and its test, after a short introduction to APIs and testing.
+- [ ] **1.2 A database that keeps its data** (branch `database-setup`)
+  - Delivers: one command to start Postgres, one to apply new migrations, and an API that can query the database.
+  - Claude: Docker Compose file, migration script and its tests, connection setup, `.env.example`.
+  - Favour: `GET /health/db`, including what happens when the database is down.
+- [ ] **1.3 First free deployment** (branch `first-deployment`)
+  - Delivers: a public URL that updates when `main` changes.
+  - Claude: recheck free limits, Render configuration, applying migrations on deploy, deployment notes.
+  - Favour: create the Render and Neon accounts, enter the secrets, explain the path from merge to live. Stop if either service asks for a card.
+
+Render checks `/health` repeatedly, so that route must not query the database: it could keep Neon awake and use up its free allowance.
+
+### Finished phase: 0. Design
 
 - [x] 0.1 `users` and `albums` tables
 - [x] 0.2 `reviews` table
@@ -301,5 +322,3 @@ Each box is one task. Tick it in that task's pull request.
 - [x] 0.4 `comments` and `review_reactions` tables
 - [x] 0.5 `follows` and `top_albums` tables
 - [x] 0.6 `email_tokens` table
-
-**Next:** break phase 1 (Foundation) into tasks with Favour and list them here. Phase 1 starts only with Favour's go-ahead.
