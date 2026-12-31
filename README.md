@@ -4,6 +4,8 @@ A Letterboxd for music albums: rate and review albums, show off your top 4, foll
 
 **Status:** early development. The database design is finished and the API is being built.
 
+**Live API:** https://soundbite-api.onrender.com/health (the first request can take about a minute while it wakes up)
+
 **Built with:** TypeScript, Node.js, Express and PostgreSQL. React comes later.
 
 ## Run it locally
@@ -57,6 +59,10 @@ The tests need the database running. They use their own database, so your data i
 
 GitHub Actions runs these on every pull request, along with the database checks in `db/check.sh`.
 
+## Deployment
+
+Merging into `main` deploys the API to Render and applies new migrations to the Neon database. See [docs/deployment.md](docs/deployment.md).
+
 ## Layout
 
 ```text
@@ -64,6 +70,7 @@ compose.yaml     local PostgreSQL
 apps/api         Express API
 db/migrations    database schema, as numbered SQL files
 db/checks        checks that the schema enforces its rules
+docs             deployment notes
 ```
 
 The decisions behind the project are in [CLAUDE.md](CLAUDE.md).
