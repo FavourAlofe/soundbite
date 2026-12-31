@@ -140,9 +140,12 @@ Mobile app, later-/        |
 3. If it's missing, the API fetches it and saves the ID, title, artist, year and cover link.
 4. Reviews, profiles and feeds read album details from our database.
 
+Search shows up to 20 albums and EPs, with no paging. The cover link is built from the album's ID and saved without checking that an image exists, so the web app shows a placeholder when it doesn't.
+
 ### MusicBrainz constraints
 - About 1 request per second per IP address. Going over returns HTTP 503.
-- Every request needs a User-Agent with the app name, version and contact details.
+- It can also return 503 "currently busy" when we're within the limit. Only 2 of 8 test requests worked on 2026-12-31, so we retry (D56).
+- Every request needs a User-Agent with the app name, version and contact details. Ours links to the public GitHub repo (D54).
 - Non-commercial use is free. Commercial use means contacting MusicBrainz about a plan.
 - Search on submit, not on every keystroke.
 - Year and cover art can be missing, so the interface needs fallbacks.
@@ -276,6 +279,11 @@ Login session storage will be designed in the auth step.
 | D50 | Migrations run in Render's build command | DECIDED | Runs once per deploy, and a failure keeps the old version live; the pre-deploy step isn't free | The old version briefly runs against the new tables, so migrations mustn't break it |
 | D51 | Render's settings live in its dashboard, recorded in `docs/deployment.md` | DECIDED | Simplest for one service | The notes can drift from the real settings; reconsider `render.yaml` when the web app is added |
 | D52 | Render and Neon both run in Ohio, with Postgres 16 | DECIDED | Close to Favour and to each other; same Postgres version as local and tests | Region can't be changed later; a newer Postgres needs a new Neon project |
+| D53 | "Album" means MusicBrainz albums and EPs, including live albums, compilations and soundtracks, but not singles | DECIDED | Covers what people review as an album | Some remixes and fan-made results appear |
+| D54 | The MusicBrainz User-Agent uses the public GitHub repo link as its contact | DECIDED | Gives them a way to reach us and keeps personal emails private | They'd have to contact us through GitHub |
+| D55 | Album routes stay off the live site until login exists | DECIDED | Keeps the rule that only verified members use the app (D27) | Phase 2 can only be tried locally until phase 3 |
+| D56 | When MusicBrainz is busy, retry twice, then return a clear "try again" error | DECIDED | Claude's default; busy errors were common in testing | A failed search takes a few seconds longer |
+| D57 | Save the cover link without checking that the image exists | DECIDED | Claude's default; one less outside request, and covers added later just work | The web app must handle missing images |
 
 ## 8. Open questions
 
@@ -303,7 +311,18 @@ Target: 10-12 weeks at 8-10 hours a week. Each step needs Favour's go-ahead befo
 
 ### Current phase: 2. API basics
 
-Not broken into tasks yet. Planning it is the next step. Each box is one task, ticked in that task's pull request.
+Each box is one task, ticked in that task's pull request.
+
+- [ ] **2.1 Search albums** (branch `album-search`)
+  - Delivers: `GET /albums/search?q=...`, and errors as JSON on every route.
+  - Claude: MusicBrainz connection (User-Agent, time limit, 1 request per second, retries), its fake for tests, error handling, and the setting that keeps album routes off the live site.
+  - Favour: the search route, input checks, converting MusicBrainz results to our format, and their tests.
+- [ ] **2.2 Open and save an album** (branch `album-saving`)
+  - Delivers: `GET /albums/:id`, which reads our database first and saves albums it doesn't have.
+  - Claude: MusicBrainz lookup by ID, its fake data, and clearing test data between tests.
+  - Favour: the route, its `SELECT` and `INSERT`, "not found" handling, and their tests.
+
+In phase 3, put the album routes behind login, then remove the setting that turns them off (D55).
 
 ### Finished phase: 1. Foundation
 
