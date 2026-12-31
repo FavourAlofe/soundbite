@@ -83,7 +83,7 @@ DECIDED.
 
 **Rule:** use the tools and workflow a real team would, on free tiers, and pay only when a free option blocks us. Expected cost up to launch: $0.
 
-| Need | While building | Live | Free-tier catch (checked 2026-12-27) |
+| Need | While building | Live | Free-tier catch (checked 2026-12-31) |
 |---|---|---|---|
 | Web app | Local Vite server | Render static site | None significant for this project |
 | API | Local Node.js | Render free web service | Sleeps after 15 idle minutes; takes about a minute to wake |
@@ -99,6 +99,7 @@ DECIDED.
 - Optional later: pay for an always-on API only while job hunting, to avoid the slow wake-up.
 - Send email through one small module so the provider can be swapped.
 - Recheck free-tier limits before launch, because they change.
+- Settings, secrets and what to do when a deploy fails are in `docs/deployment.md`.
 
 ### Testing (DECIDED)
 
@@ -272,6 +273,9 @@ Login session storage will be designed in the auth step.
 | D47 | Node.js 26, managed with fnm | DECIDED | Long-term support until April 2029 | Everyone working on the project must install it |
 | D48 | Node runs our TypeScript files directly, with no build step; `tsc` only checks types | DECIDED | Fewer tools and less to go wrong | Imports must end in `.ts`, and a few TypeScript-only features, such as enums, aren't allowed |
 | D49 | Stay on TypeScript 6.0 for now | DECIDED | typescript-eslint doesn't support version 7 yet (checked 2026-12-30) | We upgrade later |
+| D50 | Migrations run in Render's build command | DECIDED | Runs once per deploy, and a failure keeps the old version live; the pre-deploy step isn't free | The old version briefly runs against the new tables, so migrations mustn't break it |
+| D51 | Render's settings live in its dashboard, recorded in `docs/deployment.md` | DECIDED | Simplest for one service | The notes can drift from the real settings; reconsider `render.yaml` when the web app is added |
+| D52 | Render and Neon both run in Ohio, with Postgres 16 | DECIDED | Close to Favour and to each other; same Postgres version as local and tests | Region can't be changed later; a newer Postgres needs a new Neon project |
 
 ## 8. Open questions
 
@@ -284,8 +288,8 @@ Target: 10-12 weeks at 8-10 hours a week. Each step needs Favour's go-ahead befo
 | Done | Step | Weeks |
 |---|---|---|
 | [x] | **0. Design:** finish the tables, first automated checks | 0.5 |
-| [ ] | **1. Foundation:** repo, Docker, linting, more automated checks, first free deployment **(current)** | 1 |
-| [ ] | **2. API basics:** TypeScript, Express, album search and saving | 1.5 |
+| [x] | **1. Foundation:** repo, Docker, linting, more automated checks, first free deployment | 1 |
+| [ ] | **2. API basics:** TypeScript, Express, album search and saving **(current)** | 1.5 |
 | [ ] | **3. Auth:** sign up, log in, sessions, email verification, password reset | 2.5 |
 | [ ] | **4. Reviews API:** create, edit and delete, with ownership checks | 1 |
 | [ ] | **5. React:** auth, search, album and profile pages | 2 |
@@ -297,9 +301,11 @@ Target: 10-12 weeks at 8-10 hours a week. Each step needs Favour's go-ahead befo
 
 **If we fall behind (PROPOSED), cut in this order:** Playwright tests, dislikes, comments. Never cut security, API tests or taste match.
 
-### Current phase: 1. Foundation
+### Current phase: 2. API basics
 
-Each box is one task. Tick it in that task's pull request.
+Not broken into tasks yet. Planning it is the next step. Each box is one task, ticked in that task's pull request.
+
+### Finished phase: 1. Foundation
 
 - [x] **1.1 A running, checked API** (branch `api-foundation`)
   - Delivers: an API that starts locally, with linting, type checks and tests on every pull request.
@@ -309,7 +315,7 @@ Each box is one task. Tick it in that task's pull request.
   - Delivers: one command to start Postgres, one to apply new migrations, and an API that can query the database.
   - Claude: Docker Compose file, migration script and its tests, connection setup, `.env.example`.
   - Favour: `GET /health/db`, including what happens when the database is down.
-- [ ] **1.3 First free deployment** (branch `first-deployment`)
+- [x] **1.3 First free deployment** (branch `first-deployment`)
   - Delivers: a public URL that updates when `main` changes.
   - Claude: recheck free limits, Render configuration, applying migrations on deploy, deployment notes.
   - Favour: create the Render and Neon accounts, enter the secrets, explain the path from merge to live. Stop if either service asks for a card.
