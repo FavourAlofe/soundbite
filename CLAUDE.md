@@ -270,6 +270,8 @@ Login session storage will be designed in the auth step.
 | D45 | Apply migrations with a small script of our own | DECIDED | Works with files 001-005 unchanged; Favour can explain every line | We maintain it, and it's less proven than a library |
 | D46 | First deployment is a tiny Express API with `/health` and `/health/db` | DECIDED | Proves hosting and the database work while there's little to debug | Brings a little Express forward from phase 2 |
 | D47 | Node.js 26, managed with fnm | DECIDED | Long-term support until April 2029 | Everyone working on the project must install it |
+| D48 | Node runs our TypeScript files directly, with no build step; `tsc` only checks types | DECIDED | Fewer tools and less to go wrong | Imports must end in `.ts`, and a few TypeScript-only features, such as enums, aren't allowed |
+| D49 | Stay on TypeScript 6.0 for now | DECIDED | typescript-eslint doesn't support version 7 yet (checked 2026-12-30) | We upgrade later |
 
 ## 8. Open questions
 
@@ -299,7 +301,7 @@ Target: 10-12 weeks at 8-10 hours a week. Each step needs Favour's go-ahead befo
 
 Each box is one task. Tick it in that task's pull request.
 
-- [ ] **1.1 A running, checked API** (branch `api-foundation`)
+- [x] **1.1 A running, checked API** (branch `api-foundation`)
   - Delivers: an API that starts locally, with linting, type checks and tests on every pull request.
   - Claude: npm workspaces, strict TypeScript, ESLint, Prettier, Vitest and Supertest setup, GitHub Actions changes, starter README.
   - Favour: `GET /health` and its test, after a short introduction to APIs and testing.

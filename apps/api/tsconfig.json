@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    // Catch as many mistakes as possible.
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+
+    // Only check types. Node runs the .ts files itself, so nothing is built.
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+
+    // Match how Node 26 loads modules.
+    "target": "ES2024",
+    "module": "NodeNext",
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

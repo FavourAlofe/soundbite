@@ -1,0 +1,8 @@
+# Migrations must never change once they have run.
+db/
+
+# Hand-formatted files.
+*.md
+.github/
+
+package-lock.json

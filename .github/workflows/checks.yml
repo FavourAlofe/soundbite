@@ -22,3 +22,25 @@ jobs:
           done 
       - name: Run Check
         run: bash db/check.sh
+
+  api:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get Repo
+        uses: actions/checkout@v7
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install Packages
+        run: npm ci
+      - name: Check Formatting
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Check Types
+        run: npm run typecheck
+      - name: Test
+        run: npm test
