@@ -1,5 +1,7 @@
 import express from 'express';
+import { albumRoutes } from './albums.ts';
 import { pool } from './db.ts';
+import { handleError, notFound } from './errors.ts';
 
 export const app = express();
 
@@ -19,3 +21,13 @@ app.get('/health/db', async (req, res) => {
     res.status(503).json({ status: 'error' });
   }
 });
+
+// Off unless turned on, so album routes stay off the live site until login
+// exists (D55).
+if (process.env.ALBUM_ROUTES === 'on') {
+  app.use('/albums', albumRoutes);
+}
+
+// These come last, because Express tries everything in order.
+app.use(notFound);
+app.use(handleError);

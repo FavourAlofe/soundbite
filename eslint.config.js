@@ -13,4 +13,9 @@ export default defineConfig(
       parserOptions: { projectService: true },
     },
   },
+  {
+    // Supertest can't know the shape of a reply, so tests may read any part of it.
+    files: ['**/*.test.ts'],
+    rules: { '@typescript-eslint/no-unsafe-member-access': 'off' },
+  },
 );
