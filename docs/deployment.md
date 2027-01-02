@@ -51,6 +51,10 @@ postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=verify-full
 
 If it leaks, reset the password in Neon, then update the value in Render.
 
+## Settings to leave off
+
+Don't add `ALBUM_ROUTES` on Render. Album routes work only when it's `on`, and they must stay off the live site until login exists (D55). While it's missing, `/albums/search` returns 404.
+
 ## Migrations
 
 They run in the build command because Render's pre-deploy step isn't on the free plan. The start command would be a poor place: it also runs each time the API wakes from sleep.

@@ -1,6 +1,6 @@
 # CLAUDE.md: SoundBite
 
-A Letterboxd for music albums. Last updated: 2026-12-31.
+A Letterboxd for music albums. Last updated: 2027-01-01.
 
 This file is the source of truth for the project. If code or conversation conflicts with it, stop and ask, then update it.
 
@@ -140,11 +140,11 @@ Mobile app, later-/        |
 3. If it's missing, the API fetches it and saves the ID, title, artist, year and cover link.
 4. Reviews, profiles and feeds read album details from our database.
 
-Search shows up to 20 albums and EPs, with no paging. The cover link is built from the album's ID and saved without checking that an image exists, so the web app shows a placeholder when it doesn't.
+Searches always go to MusicBrainz, because our database only holds albums someone has opened. Search shows up to 20 albums and EPs, with no paging. The cover link is built from the album's ID and saved without checking that an image exists, so the web app shows a placeholder when it doesn't.
 
 ### MusicBrainz constraints
 - About 1 request per second per IP address. Going over returns HTTP 503.
-- It can also return 503 "currently busy" when we're within the limit. Only 2 of 8 test requests worked on 2026-12-31, so we retry (D56).
+- It can also return 503 "currently busy" when we're within the limit. Only 19 of 58 test searches worked on 2026-12-31, in bursts, so we retry (D56). All 6 lookups by ID worked.
 - Every request needs a User-Agent with the app name, version and contact details. Ours links to the public GitHub repo (D54).
 - Non-commercial use is free. Commercial use means contacting MusicBrainz about a plan.
 - Search on submit, not on every keystroke.
@@ -282,7 +282,7 @@ Login session storage will be designed in the auth step.
 | D53 | "Album" means MusicBrainz albums and EPs, including live albums, compilations and soundtracks, but not singles | DECIDED | Covers what people review as an album | Some remixes and fan-made results appear |
 | D54 | The MusicBrainz User-Agent uses the public GitHub repo link as its contact | DECIDED | Gives them a way to reach us and keeps personal emails private | They'd have to contact us through GitHub |
 | D55 | Album routes stay off the live site until login exists | DECIDED | Keeps the rule that only verified members use the app (D27) | Phase 2 can only be tried locally until phase 3 |
-| D56 | When MusicBrainz is busy, retry twice, then return a clear "try again" error | DECIDED | Claude's default; busy errors were common in testing | A failed search takes a few seconds longer |
+| D56 | When MusicBrainz is busy, retry up to five times, then return a clear "try again" error | DECIDED | Two retries weren't enough: 3 of 6 real searches gave up | A failed search usually takes about 7 seconds, or up to 30 if MusicBrainz stops responding |
 | D57 | Save the cover link without checking that the image exists | DECIDED | Claude's default; one less outside request, and covers added later just work | The web app must handle missing images |
 
 ## 8. Open questions
@@ -313,7 +313,7 @@ Target: 10-12 weeks at 8-10 hours a week. Each step needs Favour's go-ahead befo
 
 Each box is one task, ticked in that task's pull request.
 
-- [ ] **2.1 Search albums** (branch `album-search`)
+- [x] **2.1 Search albums** (branch `album-search`)
   - Delivers: `GET /albums/search?q=...`, and errors as JSON on every route.
   - Claude: MusicBrainz connection (User-Agent, time limit, 1 request per second, retries), its fake for tests, error handling, and the setting that keeps album routes off the live site.
   - Favour: the search route, input checks, converting MusicBrainz results to our format, and their tests.

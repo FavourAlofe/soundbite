@@ -2,7 +2,7 @@
 
 A Letterboxd for music albums: rate and review albums, show off your top 4, follow friends and compare taste.
 
-**Status:** early development. The database design is finished and the API is being built.
+**Status:** early development. The database design is finished and the API is being built. Album search works locally; it stays off the live site until login exists.
 
 **Live API:** https://soundbite-api.onrender.com/health (the first request can take about a minute while it wakes up)
 
@@ -38,7 +38,9 @@ Start the API:
 npm run dev
 ```
 
-The API runs at http://localhost:3000 and restarts when you save a file.
+The API runs at http://localhost:3000 and restarts when you save a file. Try http://localhost:3000/albums/search?q=ok+computer. MusicBrainz is often busy, so a search can take a few seconds or ask you to try again.
+
+If album search returns 404, your `.env` is missing a newer setting. Compare it with `.env.example`.
 
 Your data is kept when the database stops or its container is removed. To stop it, run `docker compose down`. Adding `-v` also deletes the data.
 
